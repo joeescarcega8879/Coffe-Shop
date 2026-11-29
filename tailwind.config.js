@@ -1,9 +1,9 @@
-/* ============================================================
-   Coffee Shop — Tailwind theme configuration
-   IMPORTANT: must be loaded BEFORE the Tailwind CDN script.
-   Shared by: home.html, menu.html, detail.html, contact.html
-   ============================================================ */
-tailwind.config = {
+/* Tailwind theme and build settings.
+   After adding or changing classes, rebuild the committed stylesheet (see README). */
+module.exports = {
+  // every file that mentions class names, Python widgets included
+  content: ["./templates/**/*.html", "./static/js/**/*.js", "./menu/forms.py", "./orders/forms.py", "./core/auth.py"],
+  plugins: [require("@tailwindcss/forms"), require("@tailwindcss/container-queries")],
   darkMode: "class",
   theme: {
     extend: {
