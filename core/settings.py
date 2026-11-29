@@ -14,6 +14,8 @@ import os
 import sys
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -21,16 +23,23 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-# Falls back to a dev-only key so `manage.py` works out of the box locally;
-# set a real SECRET_KEY env var in production.
-SECRET_KEY = os.environ.get(
-    'SECRET_KEY',
-    'django-insecure-q2bi^77xjyma=ygz0r2(7s*%cqglawmy#w!a1u-z_)@bwo)(f-',
-)
+# Settings fail closed: only `manage.py` (local work) defaults to DEBUG. A server
+# process such as gunicorn runs in production mode and refuses to start without
+# a real SECRET_KEY, even if the environment file is missing.
+RUNNING_MANAGE_PY = Path(sys.argv[0]).name == 'manage.py'
+# True while running `manage.py test`: keeps production-only settings out of the test suite
+TESTING = RUNNING_MANAGE_PY and sys.argv[1:2] == ['test']
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DEBUG', 'True') == 'True'
+DEBUG = os.environ.get('DEBUG', str(RUNNING_MANAGE_PY)) == 'True'
+
+# SECURITY WARNING: keep the secret key used in production secret!
+SECRET_KEY = os.environ.get('SECRET_KEY', '')
+if SECRET_KEY in ('', 'change-me'):
+    if not (DEBUG or TESTING):
+        raise ImproperlyConfigured('Set the SECRET_KEY environment variable.')
+    SECRET_KEY = 'django-insecure-local-development-only'
+
 
 def _csv(name):
     return [v.strip() for v in os.environ.get(name, '').split(',') if v.strip()]
@@ -39,9 +48,6 @@ def _csv(name):
 ALLOWED_HOSTS = _csv('ALLOWED_HOSTS')
 # Full origins incl. scheme, e.g. https://coffee.example.com (needed for POST forms behind HTTPS)
 CSRF_TRUSTED_ORIGINS = _csv('CSRF_TRUSTED_ORIGINS')
-
-# True while running `manage.py test`: keeps production-only settings out of the test suite
-TESTING = 'test' in sys.argv
 
 
 # Application definition
@@ -144,6 +150,9 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'  # target of `collectstatic`
 MEDIA_URL = 'media/'
 
 MEDIA_ROOT = os.environ.get('MEDIA_ROOT', BASE_DIR / 'media')
+# The services run with UMask=0027; the web server still has to read uploaded photos.
+FILE_UPLOAD_PERMISSIONS = 0o644
+FILE_UPLOAD_DIRECTORY_PERMISSIONS = 0o755
 
 STORAGES = {
     'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
@@ -162,6 +171,8 @@ EMAIL_PORT = int(os.environ.get('EMAIL_PORT', 587))
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 EMAIL_USE_TLS = True
+# Emails are sent during the request: never let a slow SMTP server hang a checkout.
+EMAIL_TIMEOUT = 10
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'Coffee Shop <no-reply@coffeeshop.local>')
 
 
