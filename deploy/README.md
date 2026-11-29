@@ -82,6 +82,15 @@ sudo systemctl start coffeeshop-demo-refresh.service      # run it right now
 If your `TIME_ZONE` is not `America/Mexico_City`, edit `OnCalendar` in the `.timer` file.
 Skip this on a real shop: it is meant for demo data only.
 
+## Session cleanup
+
+Expired sessions are not deleted automatically. Install the daily timer:
+
+```bash
+sudo cp /srv/coffeeshop/app/deploy/coffeeshop-clearsessions.{service,timer} /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now coffeeshop-clearsessions.timer
+```
+
 ## After it works
 
 - Raise `SECURE_HSTS_SECONDS` to `31536000` in `/etc/coffeeshop/env` and restart.

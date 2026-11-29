@@ -51,7 +51,7 @@ class ContactMessage(models.Model):
     name = models.CharField('Name', max_length=100)
     email = models.EmailField('Email')
     phone = models.CharField('Phone', max_length=20, blank=True)
-    message = models.TextField('Message')
+    message = models.TextField('Message', max_length=2000)
     date_sent = models.DateTimeField('Date sent', auto_now_add=True)
 
     class Meta:

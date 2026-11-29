@@ -1,0 +1,16 @@
+# /etc/systemd/system/coffeeshop-clearsessions.service
+[Unit]
+Description=Coffee Shop: delete expired sessions
+
+[Service]
+Type=oneshot
+User=coffee
+Group=coffee
+WorkingDirectory=/srv/coffeeshop/app
+EnvironmentFile=/etc/coffeeshop/env
+ExecStart=/srv/coffeeshop/venv/bin/python manage.py clearsessions
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/coffeeshop

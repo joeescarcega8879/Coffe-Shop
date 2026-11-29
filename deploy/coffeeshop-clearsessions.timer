@@ -1,0 +1,10 @@
+# /etc/systemd/system/coffeeshop-clearsessions.timer
+[Unit]
+Description=Daily cleanup of expired Coffee Shop sessions
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+
+[Install]
+WantedBy=timers.target

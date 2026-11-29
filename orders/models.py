@@ -24,7 +24,7 @@ class Order(models.Model):
     phone = models.CharField('Phone', max_length=20)
     email = models.EmailField('Email', blank=True)
     order_type = models.CharField('Order Type', max_length=10, choices=Type.choices, default=Type.PICKUP)
-    notes = models.TextField('Notes', blank=True)
+    notes = models.TextField('Notes', max_length=500, blank=True)
     status = models.CharField('Status', max_length=10, choices=Status.choices, default=Status.PENDING)
     total = models.DecimalField('Total', max_digits=8, decimal_places=2, default=0)
     created_at = models.DateTimeField('Created At', auto_now_add=True)

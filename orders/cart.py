@@ -9,7 +9,7 @@ class Cart:
 
     def __init__(self, request):
         self.session = request.session
-        self.cart = self.session.setdefault(CART_SESSION_ID, {})
+        self.cart = self.session.get(CART_SESSION_ID, {})
 
     def add(self, item, quantity=1, override=False):
         key = str(item.pk)
@@ -18,14 +18,17 @@ class Cart:
         self.save()
 
     def remove(self, item_pk):
-        self.cart.pop(str(item_pk), None)
-        self.save()
+        if self.cart.pop(str(item_pk), None) is not None:
+            self.save()
 
     def clear(self):
+        self.cart = {}
         self.session.pop(CART_SESSION_ID, None)
         self.session.modified = True
 
     def save(self):
+         # The session is only written (and created) once the cart really changes.
+        self.session[CART_SESSION_ID] = self.cart
         self.session.modified = True
 
     def __iter__(self):

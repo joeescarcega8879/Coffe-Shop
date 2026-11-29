@@ -1,4 +1,6 @@
 """Tiny fixed-window rate limiter backed by Django's cache (no extra dependencies)."""
+import math
+import time
 from functools import wraps
 
 from django.conf import settings
@@ -23,12 +25,10 @@ def rate_limit(scope, limit, window, methods=('POST',)):
         def wrapper(request, *args, **kwargs):
             if settings.RATELIMIT_ENABLED and request.method in methods:
                 key = f'rl:{scope}:{client_ip(request)}'
-                cache.add(key, 0, window)  # starts the window on the first hit
-                try:
-                    count = cache.incr(key)
-                except ValueError:  # key expired between add() and incr()
-                    cache.set(key, 1, window)
-                    count = 1
+                now = time.time()
+                count, reset_at = cache.get(key) or (0, now + window)
+                count += 1
+                cache.set(key, (count, reset_at), max(1, math.ceil(reset_at - now)))
                 if count > limit:
                     return render(request, '429.html', status=429)
             return view(request, *args, **kwargs)
