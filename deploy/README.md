@@ -62,8 +62,17 @@ If the update changes `deploy/Caddyfile` (the commit message or `git log` will s
 `sudo cp /srv/coffeeshop/app/deploy/Caddyfile /etc/caddy/Caddyfile && sudo caddy validate --config /etc/caddy/Caddyfile && sudo systemctl reload caddy`
 (`deploy.sh` does not touch Caddy or systemd files.)
 
+The script uses root, and the repo folder belongs to the app user, so run a root-owned
+copy. Install it once, and again after reviewing any change to `deploy/deploy.sh`:
+
 ```bash
-cd /srv/coffeeshop/app && ./deploy/deploy.sh
+sudo install -o root -g root -m 755 /srv/coffeeshop/app/deploy/deploy.sh /usr/local/sbin/coffeeshop-deploy
+```
+
+Then, for every update:
+
+```bash
+sudo coffeeshop-deploy
 ```
 The script backs up the database (keeps the last 14), pulls, installs, migrates,
 collects static files, runs `check --deploy`, restarts and health-checks.
@@ -89,6 +98,18 @@ Expired sessions are not deleted automatically. Install the daily timer:
 ```bash
 sudo cp /srv/coffeeshop/app/deploy/coffeeshop-clearsessions.{service,timer} /etc/systemd/system/
 sudo systemctl daemon-reload && sudo systemctl enable --now coffeeshop-clearsessions.timer
+```
+
+## Keep customer data private
+
+The database and its backups hold names, phones and emails. The services use
+`UMask=0027` for new files; run this once for the files that already exist
+(`/var/lib/coffeeshop/media` stays readable so Caddy can serve the photos):
+
+```bash
+sudo chmod 640 /var/lib/coffeeshop/db.sqlite3
+sudo chmod 700 /var/backups/coffeeshop
+sudo find /var/backups/coffeeshop -type f -name 'db-*.sqlite3' -exec chmod 600 {} +
 ```
 
 ## After it works

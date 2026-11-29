@@ -6,6 +6,8 @@ After=network.target
 [Service]
 User=coffee
 Group=coffee
+# files the app creates (database, ...) are not readable by other users
+UMask=0027
 WorkingDirectory=/srv/coffeeshop/app
 EnvironmentFile=/etc/coffeeshop/env
 ExecStart=/srv/coffeeshop/venv/bin/gunicorn core.wsgi:application \

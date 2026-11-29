@@ -8,6 +8,7 @@ Description=Coffee Shop: refresh demo orders
 Type=oneshot
 User=coffee
 Group=coffee
+UMask=0027
 WorkingDirectory=/srv/coffeeshop/app
 EnvironmentFile=/etc/coffeeshop/env
 ExecStart=/srv/coffeeshop/venv/bin/python manage.py seed_demo --refresh-orders

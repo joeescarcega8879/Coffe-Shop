@@ -156,7 +156,10 @@ Tested stack on a small Linux VPS: **Caddy** (automatic HTTPS) → **gunicorn** 
 - Step-by-step server guide: **[deploy/README.md](deploy/README.md)**
 - All configuration comes from environment variables — see [`.env.example`](.env.example).
 - With `DEBUG=False` the app enables HTTPS redirect, secure cookies and HSTS.
-- Update a running server with `./deploy/deploy.sh` — it backs up the database, pulls, migrates,
+- A server process runs with `DEBUG` off unless told otherwise and refuses to start without a
+  real `SECRET_KEY`; only `manage.py` defaults to debug mode for local work.
+- Update a running server with `sudo coffeeshop-deploy`, a root-owned copy of `deploy/deploy.sh`
+  (see `deploy/README.md`) — it backs up the database, pulls, migrates,
   collects static files, restarts and health-checks.
 - Optional daily timer that keeps the **demo** dashboard populated (`deploy/coffeeshop-demo-refresh.*`).
 
