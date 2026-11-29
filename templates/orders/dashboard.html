@@ -2,7 +2,7 @@
 {% load static %}
 {% block title %}Orders{% endblock %}
 {% block content %}
-<div data-dashboard data-feed-url="{% url 'orders:dashboard_feed' %}">
+<div data-dashboard data-feed-url="{% url 'orders:dashboard_feed' %}" data-latest-id="{{ latest_id }}">
   <div class="flex flex-wrap items-center justify-between gap-md mb-lg">
     <div>
       <h1 class="font-headline-md text-headline-md text-primary">Today's orders</h1>

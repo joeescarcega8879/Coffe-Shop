@@ -2,8 +2,7 @@
 (() => {
   const root = document.querySelector('[data-dashboard]');
   if (!root) return;
-  const ids = [...root.querySelectorAll('[data-order-id]')].map((c) => +c.dataset.orderId);
-  let latest = ids.length ? Math.max(...ids) : 0;
+  let latest = +root.dataset.latestId;
   const baseTitle = document.title;
 
   function beep() {

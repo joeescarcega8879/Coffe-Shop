@@ -169,6 +169,7 @@ def order_track_status(request, token):
 @dashboard_required
 def dashboard(request):
     today = timezone.localtime().replace(hour=0, minute=0, second=0, microsecond=0)
+    latest = Order.objects.order_by('-pk').first()
     orders = Order.objects.filter(created_at__gte=today).prefetch_related('items')
     columns = [
         (s, Order.Status(s).label, [o for o in orders if o.status == s])
@@ -180,6 +181,7 @@ def dashboard(request):
         'today_total': sum((o.total for o in orders if o.status != 'cancelled'), Decimal('0.00')),
         'today_count': sum(1 for o in orders if o.status != 'cancelled'),
         'statuses': Order.Status.choices,
+        'latest_id': latest.pk if latest else 0,
     })
 
 
