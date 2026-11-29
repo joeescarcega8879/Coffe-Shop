@@ -35,6 +35,7 @@ the owner runs everything from a **separate dashboard** — live orders, product
 - Order lines keep a **snapshot** of name and price: changing or deleting a product never rewrites history.
 - **Rate limiting** on checkout and contact (per client IP), 5 MB / real-image validation on uploads,
   CSRF everywhere, staff-only views, safe redirects.
+- **Content-Security-Policy** that only runs scripts served by the site itself (no inline or CDN scripts).
 - Production-ready: HTTPS redirect, secure cookies, HSTS, WhiteNoise, `check --deploy` clean —
   see [Deployment](#-deployment).
 - `seed_demo` command with 40 products (8 per category) and photos, plus a daily refresh of the demo orders.
@@ -75,7 +76,7 @@ the owner runs everything from a **separate dashboard** — live orders, product
 |---|---|
 | Backend | Python, **Django 5.2** (tested on Python 3.14) |
 | Database | SQLite (Django ORM throughout) |
-| Frontend | Server-rendered templates, Tailwind CSS (CDN), Material Symbols, vanilla JS |
+| Frontend | Server-rendered templates, Tailwind CSS 3 (compiled), Material Symbols, vanilla JS |
 | Images | Pillow (validation, resize, JPEG optimisation) |
 | Production | gunicorn, WhiteNoise, Caddy (automatic HTTPS), systemd |
 | Tests | Django `TestCase` — 200+ tests |
@@ -116,6 +117,26 @@ python manage.py seed_demo                  # add the demo products that are mis
 python manage.py seed_demo --force          # reset the demo products' price / description / photo
 python manage.py seed_demo --refresh-orders # recreate the sample orders dated today
 ```
+
+## 🎨 Styles (Tailwind)
+
+The compiled stylesheet, `static/css/tailwind.css`, is committed, so running or deploying the app
+needs no Node. **After adding or changing Tailwind classes, rebuild it** with the
+[standalone CLI](https://github.com/tailwindlabs/tailwindcss/releases/tag/v3.4.17) (v3.4.17):
+
+```bash
+# one time (Linux x64; pick your platform's file on the release page)
+mkdir -p ~/.local/bin
+curl -L -o ~/.local/bin/tailwindcss \
+  https://github.com/tailwindlabs/tailwindcss/releases/download/v3.4.17/tailwindcss-linux-x64
+chmod +x ~/.local/bin/tailwindcss
+
+# from the project folder (add --watch while working on templates)
+~/.local/bin/tailwindcss -c tailwind.config.js -i tailwind.input.css -o static/css/tailwind.css --minify
+```
+
+The theme lives in `tailwind.config.js`. Class names must appear in full in a file listed in its
+`content` setting; names assembled at runtime are not generated.
 
 ## 🧪 Tests
 

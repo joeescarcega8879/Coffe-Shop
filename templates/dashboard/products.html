@@ -1,4 +1,5 @@
 {% extends 'dashboard/base.html' %}
+{% load static %}
 {% block title %}Products{% endblock %}
 {% block content %}
 <div class="flex flex-wrap items-end justify-between gap-md mb-lg">
@@ -51,7 +52,7 @@
         </button>
       </form>
       <a href="{% url 'menu:dash_product_edit' p.pk %}" class="dash-btn dash-btn-ghost inline-flex items-center gap-xs"><span aria-hidden="true" class="material-symbols-outlined" style="font-size:16px">edit</span> Edit</a>
-      <form method="post" action="{% url 'menu:dash_product_delete' p.pk %}" onsubmit="return confirm('Delete {{ p.name|escapejs }}? This cannot be undone. Past orders keep their details.')">{% csrf_token %}
+      <form method="post" action="{% url 'menu:dash_product_delete' p.pk %}" data-confirm="Delete {{ p.name }}? This cannot be undone. Past orders keep their details.">{% csrf_token %}
         <input type="hidden" name="next" value="{{ request.get_full_path }}">
         <button class="p-xs rounded-full text-on-surface-variant hover:text-error hover:bg-error-container/50 transition-colors" aria-label="Delete {{ p.name }}"><span aria-hidden="true" class="material-symbols-outlined">delete</span></button>
       </form>
@@ -67,3 +68,4 @@
   Need a new category? <a class="underline text-secondary" href="{% url 'admin:menu_category_add' %}">Create it here</a>, then it appears in the product form.
 </p>
 {% endblock %}
+{% block extra_js %}<script src="{% static 'js/dashboard-confirm.js' %}"></script>{% endblock %}

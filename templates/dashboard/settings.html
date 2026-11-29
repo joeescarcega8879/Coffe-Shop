@@ -1,4 +1,5 @@
 {% extends 'dashboard/base.html' %}
+{% load static %}
 {% block title %}Settings{% endblock %}
 {% block content %}
 <div class="max-w-2xl mx-auto">
@@ -67,12 +68,5 @@
 </div>
 {% endblock %}
 {% block extra_js %}
-<script>
-  (() => {
-    const box = document.querySelector('[name="enforce_hours"]');
-    const hours = document.querySelector('[data-hours]');
-    const sync = () => { hours.inert = !box.checked; };   // inert fields are still submitted
-    box.addEventListener('change', sync); sync();
-  })();
-</script>
+<script src="{% static 'js/dashboard-settings.js' %}"></script>
 {% endblock %}
