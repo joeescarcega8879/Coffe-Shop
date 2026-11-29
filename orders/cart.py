@@ -27,13 +27,27 @@ class Cart:
         self.session.modified = True
 
     def save(self):
-         # The session is only written (and created) once the cart really changes.
+        # The session is only written (and created) once the cart really changes.
         self.session[CART_SESSION_ID] = self.cart
         self.session.modified = True
 
+    def _available(self):
+        return MenuItem.objects.filter(pk__in=self.cart.keys(), is_available=True)
+
+    def prune(self):
+        """Drop products that were hidden or deleted. Returns how many were removed."""
+        if not self.cart:
+            return 0
+        available = {str(pk) for pk in self._available().values_list('pk', flat=True)}
+        gone = [key for key in self.cart if key not in available]
+        for key in gone:
+            del self.cart[key]
+        if gone:
+            self.save()
+        return len(gone)
+
     def __iter__(self):
-        items = MenuItem.objects.filter(pk__in=self.cart.keys(), is_available=True)
-        for item in items:
+        for item in self._available():
             qty = self.cart[str(item.pk)]
             yield {
                 'item': item,
@@ -42,7 +56,9 @@ class Cart:
             }
 
     def __len__(self):
-        return sum(self.cart.values())
+        if not self.cart:
+            return 0
+        return sum(self.cart[str(pk)] for pk in self._available().values_list('pk', flat=True))
 
     def total(self):
         return sum((row['subtotal'] for row in self), Decimal('0.00'))

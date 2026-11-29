@@ -7,6 +7,7 @@
     <div>
       <h1 class="font-headline-md text-headline-md text-primary">Today's orders</h1>
       <p class="text-on-surface-variant">{{ today_count }} order{{ today_count|pluralize }} · ${{ today_total|floatformat:2 }}</p>
+      {% if old_count %}<p class="text-error font-label-bold text-label-bold">{{ old_count }} unfinished from earlier days</p>{% endif %}
     </div>
     <div class="flex items-center gap-md">
       <span class="dash-live" title="Checking for new orders"><i></i> Live</span>
@@ -25,10 +26,10 @@
     <section class="dash-col" data-col="{{ key }}">
       <h2 class="dash-col-title"><span>{{ label }}</span><b>{{ orders|length }}</b></h2>
       {% for o in orders %}
-      <article class="dash-card" data-order-id="{{ o.pk }}">
+      <article class="dash-card{% if o.is_old %} is-old{% endif %}" data-order-id="{{ o.pk }}">
         <header class="flex justify-between items-baseline">
           <strong class="text-primary">#{{ o.pk }} · {{ o.customer_name }}</strong>
-          <time class="text-on-surface-variant text-sm">{{ o.created_at|time:"H:i" }}</time>
+          <time class="text-sm whitespace-nowrap {% if o.is_old %}text-error font-label-bold{% else %}text-on-surface-variant{% endif %}">{% if o.is_old %}{{ o.created_at|date:"M j · H:i" }}{% else %}{{ o.created_at|time:"H:i" }}{% endif %}</time>
         </header>
         <p class="text-sm text-on-surface-variant">{{ o.get_order_type_display }} · <a href="tel:{{ o.phone }}" class="underline">{{ o.phone }}</a></p>
         <ul class="my-xs">

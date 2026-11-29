@@ -1,3 +1,6 @@
+from decimal import Decimal
+
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils.text import slugify
 
@@ -28,7 +31,8 @@ class MenuItem(models.Model):
     """Menu item (e.g., Espresso, Cheesecake)."""
     name = models.CharField('Name', max_length=100)
     description = models.TextField('Description', blank=True)
-    price = models.DecimalField('Price', max_digits=6, decimal_places=2)
+    price = models.DecimalField('Price', max_digits=6, decimal_places=2,
+                                validators=[MinValueValidator(Decimal('0.01'))])
     image = models.ImageField('Image', upload_to='menu_items/', blank=True, null=True)
 
     category = models.ForeignKey(Category, on_delete=models.CASCADE, related_name='menu_items')

@@ -442,14 +442,38 @@ class DashboardTests(BaseTest):
         self.assertContains(r, '$5.00')
         self.assertEqual(r.context['today_count'], 1)
 
-    def test_old_orders_not_listed_and_cancelled_not_counted(self):
+    def make_old(self, status):
         from datetime import timedelta
         from django.utils import timezone
-        Order.objects.filter(pk=self.order.pk).update(created_at=timezone.now() - timedelta(days=2))
+        Order.objects.filter(pk=self.order.pk).update(
+            status=status, created_at=timezone.now() - timedelta(days=2))
+        self.client.force_login(self.staff)
+        return self.client.get(reverse('orders:dashboard'))
+
+    def test_old_unfinished_orders_stay_on_the_board(self):
+        for status in ('pending', 'preparing', 'ready'):
+            with self.subTest(status=status):
+                r = self.make_old(status)
+                self.assertContains(r, f'data-order-id="{self.order.pk}"')
+                self.assertContains(r, 'dash-card is-old')
+                self.assertContains(r, '1 unfinished from earlier days')
+                self.assertEqual(r.context['today_count'], 0)
+                self.assertEqual(r.context['today_total'], 0)
+
+    def test_old_finished_orders_are_not_listed(self):
+        for status in ('completed', 'cancelled'):
+            with self.subTest(status=status):
+                r = self.make_old(status)
+                self.assertNotContains(r, 'data-order-id')
+                self.assertNotContains(r, 'unfinished from earlier days')
+
+    def test_cancelled_today_is_listed_but_not_counted(self):
+        Order.objects.filter(pk=self.order.pk).update(status='cancelled')
         self.client.force_login(self.staff)
         r = self.client.get(reverse('orders:dashboard'))
+        self.assertContains(r, f'data-order-id="{self.order.pk}"')
+        self.assertNotContains(r, 'dash-card is-old')
         self.assertEqual(r.context['today_count'], 0)
-        self.assertNotContains(r, 'data-order-id')
 
     def test_staff_advances_status(self):
         self.client.force_login(self.staff)

@@ -9,24 +9,27 @@ document.addEventListener('DOMContentLoaded', () => {
   const currentPage = document.body.dataset.page || 'home';
 
   document.querySelectorAll('[data-nav-link]').forEach(link => {
-
-    const href = (link.getAttribute('href') || '').split('/').filter(Boolean)[0] || '';
-    if (href === currentPage || (currentPage === 'menu' && href === 'menu')) {
+    const section = (link.getAttribute('href') || '').split('/').filter(Boolean)[0] || 'home';
+    if (section === currentPage) {
       link.classList.add('nav-active');
       link.setAttribute('aria-current', 'page');
     }
   });
 
-  // Sub-pages that belong to a main section (e.g. product detail -> Menu)
-  const sectionOf = { 'detail.html': 'menu.html' };
-  const activePage = sectionOf[currentPage] || currentPage;
-
-  document.querySelectorAll('[data-nav-link]').forEach(link => {
-    const href = (link.getAttribute('href') || '').split('#')[0];
-    if (href === activePage) {
-      link.classList.add('nav-active');
-      link.setAttribute('aria-current', 'page');
-    }
+  /* ---------- Forms that must not be sent twice ---------- */
+  document.querySelectorAll('form[data-submit-once]').forEach((form) => {
+    const button = form.querySelector('button:not([type="button"])');
+    form.addEventListener('submit', (e) => {
+      if (form.dataset.sent) return e.preventDefault();
+      form.dataset.sent = '1';
+      if (button) button.disabled = true;
+    });
+    // coming back with the Back button restores the page from cache: re-enable
+    window.addEventListener('pageshow', (e) => {
+      if (!e.persisted) return;
+      delete form.dataset.sent;
+      if (button) button.disabled = false;
+    });
   });
 
   /* ---------- Mobile menu toggle ---------- */

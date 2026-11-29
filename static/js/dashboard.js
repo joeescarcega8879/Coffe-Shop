@@ -19,6 +19,10 @@
   async function check() {
     try {
       const res = await fetch(root.dataset.feedUrl, { headers: { Accept: 'application/json' } });
+      if (res.redirected) {
+        location.reload(); // session expired: this lands on the sign-in page
+        return;
+      }
       if (res.ok) {
         const data = await res.json();
         document.title = (data.pending ? `(${data.pending}) ` : '') + baseTitle;

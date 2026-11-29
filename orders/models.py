@@ -20,6 +20,8 @@ class Order(models.Model):
         CANCELLED = 'cancelled', 'Cancelled'
 
     token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    # Comes from the checkout form; unique so one form can only ever create one order.
+    checkout_key = models.UUIDField(null=True, blank=True, unique=True, editable=False)
     customer_name = models.CharField('Name', max_length=100)
     phone = models.CharField('Phone', max_length=20)
     email = models.EmailField('Email', blank=True)

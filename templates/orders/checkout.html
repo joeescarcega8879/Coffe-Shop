@@ -3,8 +3,9 @@
 {% block page %}cart{% endblock %}
 {% block content %}
 <div class="pt-24 pb-xl px-margin-mobile md:px-lg max-w-container-max mx-auto w-full grid md:grid-cols-2 gap-lg">
-  <form method="post" class="flex flex-col gap-md">
+  <form method="post" class="flex flex-col gap-md" data-submit-once>
     {% csrf_token %}
+    <input type="hidden" name="checkout_key" value="{{ checkout_key }}">
     <h1 class="font-headline-md text-headline-md text-primary">Checkout</h1>
     {% for field in form %}
     <div>
